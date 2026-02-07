@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Работен лист: Моделиране със системи</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-color: #f7f9fc; 
+            color: #333; 
+            max-width: 980px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #7f8c8d; margin-bottom: 20px; }
+
+        /* ИНСТРУКЦИИ (Екран) */
+        .general-instruction {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+            text-align: center;
+        }
+
+        /* БУТОН ЗА ПРИНТ */
+        .print-nav { text-align: right; margin-bottom: 20px; }
+        .btn-print {
+            background-color: #6c757d; color: white; border: none; padding: 10px 20px; 
+            border-radius: 5px; cursor: pointer; font-size: 16px; display: inline-flex; align-items: center;
+        }
+        .btn-print:hover { background-color: #5a6268; }
+
+        /* КАРТА НА ЗАДАЧАТА */
+        .task-card { 
+            background: white; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+            margin-bottom: 40px; 
+            border-left: 5px solid #3498db;
+            overflow: hidden;
+            page-break-inside: avoid;
+        }
+        
+        .task-header { 
+            background: #ecf0f1; 
+            padding: 15px 20px; 
+            border-bottom: 1px solid #ddd;
+        }
+        .task-title { font-weight: bold; color: #2980b9; font-size: 1.1em; }
+        
+        .problem-text {
+            padding: 20px;
+            font-style: italic;
+            color: #555;
+            background: #fafafa;
+            border-bottom: 1px solid #eee;
+            line-height: 1.5;
+        }
+
+        .task-content { padding: 20px; }
+
+        /* ЕТАПИ */
+        .stage { 
+            margin-bottom: 20px; 
+            padding: 15px; 
+            border: 1px dashed #ccc; 
+            border-radius: 6px;
+            background: #fff;
+        }
+        .stage-title { 
+            font-weight: bold; 
+            color: #27ae60; 
+            margin-bottom: 10px; 
+            text-transform: uppercase; 
+            font-size: 0.8em; 
+            letter-spacing: 1px; 
+        }
+        
+        .hidden-stage { display: none; }
+        .visible-stage { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* ТАБЛИЦИ */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background-color: #f1f2f6; color: #2c3e50; font-size: 0.9em; }
+        
+        /* INPUT ПОЛЕТА */
+        input { 
+            padding: 6px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            text-align: center; 
+            width: 90%; 
+            font-size: 15px;
+            background: #fff;
+        }
+        input:focus { border-color: #3498db; outline: none; background: #e8f4f8; }
+        
+        /* ЦВЕТОВЕ ЗА ПРОВЕРКА */
+        input.correct { background: #d4edda; border-color: #28a745; color: #155724; font-weight: bold; }
+        input.wrong { background: #f8d7da; border-color: #dc3545; }
+
+        /* БУТОНИ ЗА ПРОВЕРКА */
+        .btn-check { 
+            background: #3498db; color: white; border: none; padding: 8px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 5px; 
+        }
+        .btn-check:hover { background: #2980b9; }
+        .success-msg { color: #27ae60; font-weight: bold; margin-left: 10px; display: none; }
+
+        .eq-input { width: 95%; font-family: monospace; }
+        .sol-input { width: 80px; display: inline-block; }
+
+        /* === СТИЛОВЕ ЗА ПРИНТИРАНЕ === */
+        @media print {
+            body { background-color: white; color: black; padding: 0; max-width: 100%; }
+            .print-nav, .btn-check, .success-msg, .general-instruction { display: none !important; }
+            .hidden-stage { display: block !important; opacity: 1 !important; }
+            .task-card { box-shadow: none; border: 1px solid #000; border-left: 1px solid #000; margin-bottom: 20px; page-break-inside: avoid; }
+            .task-header, .problem-text, .stage, th { background-color: white !important; color: black !important; border-color: #000; }
+            .stage { border: none; padding: 5px 0; margin-bottom: 10px; }
+            input { 
+                border: none; border-bottom: 1px dotted #000; border-radius: 0;
+                background: transparent !important; color: black !important;
+                box-shadow: none !important; text-align: left; padding-left: 5px;
+            }
+            th, td { border: 1px solid #000 !important; }
+            .stage-title { color: #000; text-decoration: underline; margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="print-nav">
+        <button class="btn-print" onclick="window.print()">🖨️ Разпечатай листа</button>
+    </div>
+
+    <h1>Моделиране със системи уравнения</h1>
+    <p class="subtitle">Интерактивен работен лист</p>
+
+    <div class="general-instruction">
+        <strong>Указание за попълване:</strong><br>
+        1. Означавайте с <strong>x</strong> величината за първия/по-бързия обект.<br>
+        2. Означавайте с <strong>y</strong> величината за втория/по-бавния обект.<br>
+        3. Попълвайте всички клетки в таблиците.
+    </div>
+
+    <div class="task-card" id="task1">
+        <div class="task-header">
+            <span class="task-title">Задача 1: Влакове и ремонт</span>
+        </div>
+        <div class="problem-text">
+            Разстоянието между два града е 240 km. Пътнически влак изминава разстоянието за 1 час повече от бърз влак. Поради ремонт на релсовия път бързият влак намалил скоростта си с 12 km/h, а пътническият – с 8 km/h, като разликата във времето за пътуване се запазила (1 час).
+        </div>
+        
+        <div class="task-content">
+            <div class="stage" id="t1_stage1">
+                <div class="stage-title">Стъпка 1: Таблица</div>
+                <table>
+                    <tr><th>Случай</th><th>Вид влак</th><th>Път (S)</th><th>Скорост (v)</th><th>Време (t)</th></tr>
+                    <tr><td rowspan="2">По разписание</td><td>Бърз</td><td><input type="text" id="t1_s1"></td><td><input type="text" id="t1_v1"></td><td><input type="text" id="t1_t1"></td></tr>
+                    <tr><td>Пътнически</td><td><input type="text" id="t1_s2"></td><td><input type="text" id="t1_v2"></td><td><input type="text" id="t1_t2"></td></tr>
+                    <tr><td rowspan="2">При ремонт</td><td>Бърз</td><td><input type="text" id="t1_s3"></td><td><input type="text" id="t1_v3"></td><td><input type="text" id="t1_t3"></td></tr>
+                    <tr><td>Пътнически</td><td><input type="text" id="t1_s4"></td><td><input type="text" id="t1_v4"></td><td><input type="text" id="t1_t4"></td></tr>
+                </table>
+                <button class="btn-check" onclick="checkStage1(1)">Провери</button>
+                <span class="success-msg">Вярно! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t1_stage2">
+                <div class="stage-title">Стъпка 2: Системата</div>
+                <p>Уравнение 1 (По разписание): <input type="text" id="t1_eq1" class="eq-input"></p>
+                <p>Уравнение 2 (При ремонт): <input type="text" id="t1_eq2" class="eq-input"></p>
+                <button class="btn-check" onclick="checkStage2(1)">Провери</button>
+                <span class="success-msg">Отлично! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t1_stage3">
+                <div class="stage-title">Стъпка 3: Решение</div>
+                Скорост бърз влак = <input type="text" id="t1_ans_x" class="sol-input"> km/h<br><br>
+                Скорост пътнически влак = <input type="text" id="t1_ans_y" class="sol-input"> km/h
+                <br><button class="btn-check" onclick="checkStage3(1)">Провери</button>
+                <span class="success-msg">БРАВО! ✅</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="task-card" id="task2">
+        <div class="task-header">
+            <span class="task-title">Задача 2: Увеличаване на скоростта</span>
+        </div>
+        <div class="problem-text">
+            Разстоянието между два града е 300 km. Бърз влак изминава това разстояние за 4 часа по-бързо от пътнически. Ако скоростта на всеки от влаковете се увеличи с 10 km/h, то пътническият влак ще пътува 2 часа и 30 минути повече от бързия.
+        </div>
+        <div class="task-content">
+            <div class="stage" id="t2_stage1">
+                <div class="stage-title">Стъпка 1: Таблица</div>
+                <table>
+                    <tr><th>Случай</th><th>Влак</th><th>Път (S)</th><th>Скорост (v)</th><th>Време (t)</th></tr>
+                    <tr><td rowspan="2">Първоначално</td><td>Бърз</td><td><input type="text" id="t2_s1"></td><td><input type="text" id="t2_v1"></td><td><input type="text" id="t2_t1"></td></tr>
+                    <tr><td>Пътнически</td><td><input type="text" id="t2_s2"></td><td><input type="text" id="t2_v2"></td><td><input type="text" id="t2_t2"></td></tr>
+                    <tr><td rowspan="2">С промяна (+10)</td><td>Бърз</td><td><input type="text" id="t2_s3"></td><td><input type="text" id="t2_v3"></td><td><input type="text" id="t2_t3"></td></tr>
+                    <tr><td>Пътнически</td><td><input type="text" id="t2_s4"></td><td><input type="text" id="t2_v4"></td><td><input type="text" id="t2_t4"></td></tr>
+                </table>
+                <button class="btn-check" onclick="checkStage1(2)">Провери</button>
+                <span class="success-msg">Вярно! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t2_stage2">
+                <div class="stage-title">Стъпка 2: Системата</div>
+                <p>Уравнение 1: <input type="text" id="t2_eq1" class="eq-input"></p>
+                <p>Уравнение 2: <input type="text" id="t2_eq2" class="eq-input"></p>
+                <button class="btn-check" onclick="checkStage2(2)">Провери</button>
+                <span class="success-msg">Супер! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t2_stage3">
+                <div class="stage-title">Стъпка 3: Решение</div>
+                Скорост бърз = <input type="text" id="t2_ans_x" class="sol-input"> km/h &nbsp;&nbsp;
+                Скорост пътнически = <input type="text" id="t2_ans_y" class="sol-input"> km/h
+                <br><button class="btn-check" onclick="checkStage3(2)">Провери</button>
+                <span class="success-msg">ОТЛИЧНО! ✅</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="task-card" id="task3">
+        <div class="task-header">
+            <span class="task-title">Задача 3: Метални пластини</span>
+        </div>
+        <div class="problem-text">
+            От метална лента с размери 120 cm на 6 cm са отрязани определен брой еднакви правоъгълни пластинки. От друга лента със същата дължина и ширина 5 cm са отрязани 5 пластинки повече. Лицето на една пластинка от първата лента е с 12 cm² по-голямо от лицето на пластинка от втората.
+        </div>
+        <div class="task-content">
+            <div class="stage" id="t3_stage1">
+                <div class="stage-title">Стъпка 1: Таблица</div>
+                <table>
+                    <tr><th>Лента</th><th>Лице на цялата лента (S)</th><th>Брой пластини</th><th>Лице на 1 пластина</th></tr>
+                    <tr><td>I (ширина 6)</td><td><input type="text" id="t3_s_total1"></td><td><input type="text" id="t3_n1"></td><td><input type="text" id="t3_s1"></td></tr>
+                    <tr><td>II (ширина 5)</td><td><input type="text" id="t3_s_total2"></td><td><input type="text" id="t3_n2"></td><td><input type="text" id="t3_s2"></td></tr>
+                </table>
+                <button class="btn-check" onclick="checkStage1(3)">Провери</button>
+                <span class="success-msg">Точно така! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t3_stage2">
+                <div class="stage-title">Стъпка 2: Системата</div>
+                <p>Уравнение за броя: <input type="text" id="t3_eq1" class="eq-input"></p>
+                <p>Уравнение за лицата: <input type="text" id="t3_eq2" class="eq-input"></p>
+                <button class="btn-check" onclick="checkStage2(3)">Провери</button>
+                <span class="success-msg">Браво! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t3_stage3">
+                <div class="stage-title">Стъпка 3: Решение</div>
+                Брой пластини I = <input type="text" id="t3_ans_x" class="sol-input"> &nbsp;&nbsp;
+                Брой пластини II = <input type="text" id="t3_ans_y" class="sol-input">
+                <br><button class="btn-check" onclick="checkStage3(3)">Провери</button>
+                <span class="success-msg">ВЯРНО! ✅</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="task-card" id="task4">
+        <div class="task-header">
+            <span class="task-title">Задача 4: Двамата работници</span>
+        </div>
+        <div class="problem-text">
+            Двама работници изработили заедно 12 детайла. Ако работеха с производителността на първия, щяха да ги изработят за 12 min по-бързо, а ако работеха с производителността на втория – за 18 min по-бавно.
+        </div>
+        <div class="task-content">
+            <div class="stage" id="t4_stage1">
+                <div class="stage-title">Стъпка 1: Таблица</div>
+                <table>
+                    <tr><th>Сценарий</th><th>Работа (A)</th><th>Норма (N)</th><th>Време (t)</th></tr>
+                    <tr><td>Ако са като I</td><td><input type="text" id="t4_w1"></td><td><input type="text" id="t4_p1"></td><td><input type="text" id="t4_t1"></td></tr>
+                    <tr><td>Ако са като II</td><td><input type="text" id="t4_w2"></td><td><input type="text" id="t4_p2"></td><td><input type="text" id="t4_t2"></td></tr>
+                </table>
+                <button class="btn-check" onclick="checkStage1(4)">Провери</button>
+                <span class="success-msg">Добре! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t4_stage2">
+                <div class="stage-title">Стъпка 2: Системата</div>
+                <p>Уравнение 1 (Нека t е реалното време): <input type="text" id="t4_eq1" class="eq-input"></p>
+                <p>Уравнение 2: <input type="text" id="t4_eq2" class="eq-input"></p>
+                <button class="btn-check" onclick="checkStage2(4)">Провери</button>
+                <span class="success-msg">Супер! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t4_stage3">
+                <div class="stage-title">Стъпка 3: Решение</div>
+                Производителност I = <input type="text" id="t4_ans_x" class="sol-input"> &nbsp;&nbsp;
+                Производителност II = <input type="text" id="t4_ans_y" class="sol-input">
+                <br><button class="btn-check" onclick="checkStage3(4)">Провери</button>
+                <span class="success-msg">ОТЛИЧНО! ✅</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="task-card" id="task5">
+        <div class="task-header">
+            <span class="task-title">Задача 5: Катер и сал</span>
+        </div>
+        <div class="problem-text">
+            Катер и сал тръгват едновременно от пристанище А към пристанище Б по течението на река. Катерът пристигнал в Б, престоял там 1 час и 15 минути и тръгнал обратно. На 12 km от пристанище Б той срещнал сала. Разстоянието между А и Б е 24 km.
+        </div>
+        <div class="task-content">
+            <div class="stage" id="t5_stage1">
+                <div class="stage-title">Стъпка 1: Таблица</div>
+                <table>
+                    <tr><th>Обект / Посока</th><th>Път (S)</th><th>Скорост (v)</th><th>Време (t)</th></tr>
+                    <tr><td>Сал (до срещата)</td><td><input type="text" id="t5_s1"></td><td><input type="text" id="t5_v1"></td><td><input type="text" id="t5_t1"></td></tr>
+                    <tr><td>Катер (на отиване)</td><td><input type="text" id="t5_s2"></td><td><input type="text" id="t5_v2"></td><td><input type="text" id="t5_t2"></td></tr>
+                    <tr><td>Катер (на връщане)</td><td><input type="text" id="t5_s3"></td><td><input type="text" id="t5_v3"></td><td><input type="text" id="t5_t3"></td></tr>
+                </table>
+                <button class="btn-check" onclick="checkStage1(5)">Провери</button>
+                <span class="success-msg">Вярно! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t5_stage2">
+                <div class="stage-title">Стъпка 2: Уравнение</div>
+                <p>Уравнение (Баланс на времената): <input type="text" id="t5_eq1" class="eq-input"></p>
+                <button class="btn-check" onclick="checkStage2(5)">Провери</button>
+                <span class="success-msg">Супер! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t5_stage3">
+                <div class="stage-title">Стъпка 3: Решение</div>
+                Скорост катер = <input type="text" id="t5_ans_x" class="sol-input"> km/h &nbsp;&nbsp;
+                Скорост течение = <input type="text" id="t5_ans_y" class="sol-input"> km/h
+                <br><button class="btn-check" onclick="checkStage3(5)">Провери</button>
+                <span class="success-msg">ВЯРНО! ✅</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="task-card" id="task6">
+        <div class="task-header">
+            <span class="task-title">Задача 6: Съвместна работа (Части)</span>
+        </div>
+        <div class="problem-text">
+            Двама работници могат да свършат определена работа за 3 часа и 36 минути. Първият работник работил сам толкова време, колкото е необходимо на втория, за да свърши сам 1/3 от работата. След това вторият работил сам толкова време, колкото е необходимо на първия, за да свърши 1/3 от работата. Оказало се, че са свършили 13/18 от цялата работа.
+        </div>
+        <div class="task-content">
+            <div class="stage" id="t6_stage1">
+                <div class="stage-title">Стъпка 1: Таблица</div>
+                <table>
+                    <tr><th>Работник</th><th>Време (t)</th><th>Норма (N)</th></tr>
+                    <tr><td>Първи</td><td><input type="text" id="t6_time1"></td><td><input type="text" id="t6_prod1"></td></tr>
+                    <tr><td>Втори</td><td><input type="text" id="t6_time2"></td><td><input type="text" id="t6_prod2"></td></tr>
+                </table>
+                <button class="btn-check" onclick="checkStage1(6)">Провери</button>
+                <span class="success-msg">Вярно! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t6_stage2">
+                <div class="stage-title">Стъпка 2: Системата</div>
+                <p>Уравнение 1 (Заедно): <input type="text" id="t6_eq1" class="eq-input"></p>
+                <p>Уравнение 2 (Части): <input type="text" id="t6_eq2" class="eq-input"></p>
+                <button class="btn-check" onclick="checkStage2(6)">Провери</button>
+                <span class="success-msg">Отлично! ⬇️</span>
+            </div>
+            <div class="stage hidden-stage" id="t6_stage3">
+                <div class="stage-title">Стъпка 3: Решение</div>
+                Време I = <input type="text" id="t6_ans_x" class="sol-input"> h &nbsp;&nbsp;
+                Време II = <input type="text" id="t6_ans_y" class="sol-input"> h
+                <br><button class="btn-check" onclick="checkStage3(6)">Провери</button>
+                <span class="success-msg">ВЯРНО! ✅</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const data = {
+            1: {
+                stage1: { 
+                    "t1_s1":["240"], "t1_v1":["x"], "t1_t1":["240/x"], 
+                    "t1_s2":["240"], "t1_v2":["y"], "t1_t2":["240/y"], 
+                    "t1_s3":["240"], "t1_v3":["x-12"], "t1_t3":["240/(x-12)","240/x-12"], 
+                    "t1_s4":["240"], "t1_v4":["y-8"], "t1_t4":["240/(y-8)","240/y-8"] 
+                },
+                stage2: { 
+                    "t1_eq1":["240/y", "240/x", "1", "-"], 
+                    "t1_eq2":["240/(y-8)", "240/(x-12)", "1", "-"] 
+                },
+                stage3: { "t1_ans_x":["48"], "t1_ans_y":["40"] }
+            },
+            2: {
+                stage1: { 
+                    "t2_s1":["300"], "t2_v1":["x"], "t2_t1":["300/x"], 
+                    "t2_s2":["300"], "t2_v2":["y"], "t2_t2":["300/y"], 
+                    "t2_s3":["300"], "t2_v3":["x+10", "10+x"], "t2_t3":["300/(x+10)", "300/x+10"], 
+                    "t2_s4":["300"], "t2_v4":["y+10", "10+y"], "t2_t4":["300/(y+10)", "300/y+10"] 
+                },
+                stage2: { 
+                    "t2_eq1":["300/y", "300/x", "4", "-"], 
+                    "t2_eq2":["300/(y+10)", "300/(x+10)", "2.5", "-"] 
+                },
+                stage3: { "t2_ans_x":["50"], "t2_ans_y":["30"] }
+            },
+            3: {
+                stage1: { 
+                    "t3_s_total1":["720"], "t3_n1":["x"], "t3_s1":["720/x"], 
+                    "t3_s_total2":["600"], "t3_n2":["y"], "t3_s2":["600/y"] 
+                },
+                stage2: { 
+                    "t3_eq1":["y", "x", "5"], 
+                    "t3_eq2":["720/x", "600/y", "12", "-"] 
+                },
+                stage3: { "t3_ans_x":["20"], "t3_ans_y":["25"] }
+            },
+            4: {
+                stage1: { 
+                    "t4_w1":["12"], "t4_p1":["2x", "2*x"], "t4_t1":["12/2x", "12/(2x)", "6/x"], 
+                    "t4_w2":["12"], "t4_p2":["2y", "2*y"], "t4_t2":["12/2y", "12/(2y)", "6/y"] 
+                },
+                stage2: { 
+                    "t4_eq1":["12/2x", "12", "t", "-"], 
+                    "t4_eq2":["12/2y", "18", "t", "-"] 
+                },
+                stage3: { "t4_ans_x":["0.2", "1/5"], "t4_ans_y":["0.1", "1/10"] }
+            },
+            5: {
+                stage1: { 
+                    "t5_s1":["12"], "t5_v1":["y"], "t5_t1":["12/y"], 
+                    "t5_s2":["24"], "t5_v2":["x+y", "y+x"], "t5_t2":["24/(x+y)", "24/x+y"], 
+                    "t5_s3":["12"], "t5_v3":["x-y"], "t5_t3":["12/(x-y)", "12/x-y"] 
+                },
+                stage2: { "t5_eq1":["12/y", "24/(x+y)", "12/(x-y)", "1.25"] },
+                stage3: { "t5_ans_x":["20"], "t5_ans_y":["4"] }
+            },
+            6: {
+                stage1: { "t6_time1":["x"], "t6_prod1":["1/x"], "t6_time2":["y"], "t6_prod2":["1/y"] },
+                stage2: { "t6_eq1":["1/x", "1/y", "3.6"], "t6_eq2":["13/18"] },
+                stage3: { "t6_ans_x":["6"], "t6_ans_y":["9"] }
+            }
+        };
+
+        function clean(str) { return str.replace(/\s/g, '').replace(',', '.').toLowerCase(); }
+
+        function checkStage1(id) {
+            let correct = true;
+            let ans = data[id].stage1;
+            for(let key in ans) {
+                let el = document.getElementById(key);
+                let val = clean(el.value);
+                let isValid = false;
+                for(let opt of ans[key]) {
+                    if(val === clean(opt)) isValid = true;
+                }
+                if(isValid) el.className = "correct";
+                else { el.className = "wrong"; correct = false; }
+            }
+            if(correct) {
+                document.querySelector(`#task${id} #t${id}_stage1 .success-msg`).style.display="inline";
+                document.getElementById(`t${id}_stage2`).classList.add("visible-stage");
+            }
+        }
+
+        function checkStage2(id) {
+            let correct = true;
+            let ans = data[id].stage2;
+            for(let key in ans) {
+                let el = document.getElementById(key);
+                let val = clean(el.value);
+                let parts = ans[key];
+                let hasParts = true;
+                for(let p of parts) {
+                    if(!val.includes(p)) hasParts = false;
+                }
+                if(hasParts && val.length > 2) el.className = "correct";
+                else { el.className = "wrong"; correct = false; }
+            }
+            if(correct) {
+                document.querySelector(`#task${id} #t${id}_stage2 .success-msg`).style.display="inline";
+                document.getElementById(`t${id}_stage3`).classList.add("visible-stage");
+            }
+        }
+
+        function checkStage3(id) {
+            let correct = true;
+            let ans = data[id].stage3;
+            for(let key in ans) {
+                let el = document.getElementById(key);
+                let val = clean(el.value);
+                let isValid = false;
+                for(let opt of ans[key]) {
+                    if(val === clean(opt)) isValid = true;
+                }
+                if(isValid) el.className = "correct";
+                else { el.className = "wrong"; correct = false; }
+            }
+            if(correct) {
+                document.querySelector(`#task${id} #t${id}_stage3 .success-msg`).style.display="inline";
+            }
+        }
+    </script>
+</body>
+</html>
